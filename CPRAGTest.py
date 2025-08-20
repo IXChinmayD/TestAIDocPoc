@@ -39,7 +39,8 @@
 # answer = qa_chain.run(query)
 # print(answer)
 
-from flask import Flask, request, jsonify
+
+from mcp import MCPServer, endpoint, Request, Response
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from langchain.vectorstores import FAISS
 from langchain.chains import RetrievalQA
@@ -49,7 +50,6 @@ import requests
 from io import BytesIO
 from docx import Document as DocxDocument
 
-app = Flask(__name__)
 
 # Load and process document once at startup
 url = ""  # Set your document URL here
@@ -57,7 +57,7 @@ response = requests.get(url)
 response.raise_for_status()
 file_stream = BytesIO(response.content)
 docx = DocxDocument(file_stream)
-docs = [Document(page_content=para.text) for para in docx.paragraphs if para.text.strip()]API
+docs = [Document(page_content=para.text) for para in docx.paragraphs if para.text.strip()]
 splitter = CharacterTextSplitter(chunk_size=500, chunk_overlap=50)
 documents = splitter.split_documents(docs)
 embeddings = OpenAIEmbeddings()
@@ -66,13 +66,14 @@ retriever = vectorstore.as_retriever()
 llm = ChatOpenAI(model="gpt-4")
 qa_chain = RetrievalQA.from_chain_type(llm, retriever=retriever)
 
-@app.route("/ask", methods=["POST"])
-def ask():
-    data = request.get_json()
+# MCP endpoint for RAG QA
+@endpoint(path="/ask", method="POST")
+def ask(request: Request) -> Response:
+    data = request.json()
     query = data.get("query", "")
     answer = qa_chain.run(query)
-    return jsonify({"answer": answer})
+    return Response.json({"answer": answer})
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    MCPServer().run()
     
