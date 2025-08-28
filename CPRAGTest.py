@@ -63,7 +63,7 @@ documents = splitter.split_documents(docs)
 embeddings = OpenAIEmbeddings()
 vectorstore = FAISS.from_documents(documents, embeddings)
 retriever = vectorstore.as_retriever()
-os.environ["OPENAI_API_KEY"] = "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"
+os.environ["OPENAI_API_KEY"] = ""
 llm = ChatOpenAI(model="gpt-4")
 qa_chain = RetrievalQA.from_chain_type(llm, retriever=retriever)
 
